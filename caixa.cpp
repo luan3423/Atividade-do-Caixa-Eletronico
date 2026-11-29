@@ -67,3 +67,35 @@ public:
             cout << "- " << item << "\n";
     }
 };
+
+// ======================= Conta Corrente =======================
+class ContaCorrente : public Conta {
+private:
+    double limiteChequeEspecial;
+
+public:
+    ContaCorrente(int numero, const string& titular, double saldoInicial, double limite)
+        : Conta(numero, titular, saldoInicial), limiteChequeEspecial(limite) {}
+
+    // Pode sacar usando o limite do cheque especial
+    bool sacar(double valor) override {
+        if (valor <= 0) {
+            cout << "Valor de saque invalido.\n";
+            return false;
+        }
+        if (valor > saldo + limiteChequeEspecial) {
+            cout << "Saque negado: ultrapassa saldo + limite de cheque especial.\n";
+            return false;
+        }
+        saldo -= valor;
+        registrar("Saque: -" + dinheiro(valor));
+        cout << "Saque realizado com sucesso!\n";
+        return true;
+    }
+
+    void exibirDados() const override {
+        cout << "[Corrente] ";
+        Conta::exibirDados();
+        cout << " | Limite especial: " << dinheiro(limiteChequeEspecial) << "\n";
+    }
+};
