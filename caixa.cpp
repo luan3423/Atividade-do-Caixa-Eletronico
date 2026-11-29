@@ -99,3 +99,43 @@ public:
         cout << " | Limite especial: " << dinheiro(limiteChequeEspecial) << "\n";
     }
 };
+
+// ======================= Conta Poupança =======================
+class ContaPoupanca : public Conta {
+private:
+    double taxaJuros;  // em porcentagem (ex.: 1.5 = 1,5%)
+
+public:
+    ContaPoupanca(int numero, const string& titular, double saldoInicial, double taxa)
+        : Conta(numero, titular, saldoInicial), taxaJuros(taxa) {}
+
+    // Só pode sacar até o valor do saldo
+    bool sacar(double valor) override {
+        if (valor <= 0) {
+            cout << "Valor de saque invalido.\n";
+            return false;
+        }
+        if (valor > saldo) {
+            cout << "Saque negado: saldo insuficiente.\n";
+            return false;
+        }
+        saldo -= valor;
+        registrar("Saque: -" + dinheiro(valor));
+        cout << "Saque realizado com sucesso!\n";
+        return true;
+    }
+
+    // Acrescenta rendimentos ao saldo conforme a taxa
+    void aplicarJuros() {
+        double rendimento = saldo * taxaJuros / 100.0;
+        saldo += rendimento;
+        registrar("Juros aplicados: +" + dinheiro(rendimento));
+        cout << "Juros aplicados: " << dinheiro(rendimento) << "\n";
+    }
+
+    void exibirDados() const override {
+        cout << "[Poupanca] ";
+        Conta::exibirDados();
+        cout << " | Taxa de juros: " << taxaJuros << "%\n";
+    }
+};
