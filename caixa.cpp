@@ -139,3 +139,51 @@ public:
         cout << " | Taxa de juros: " << taxaJuros << "%\n";
     }
 };
+
+// ======================= Funções auxiliares de entrada =======================
+double lerNumero(const string& mensagem) {
+    while (true) {
+        cout << mensagem;
+        string linha;
+        getline(cin, linha);
+        for (char& c : linha)
+            if (c == ',') c = '.';  // aceita vírgula
+        try {
+            size_t pos;
+            double valor = stod(linha, &pos);
+            if (pos == linha.size()) return valor;
+        } catch (...) {
+        }
+        cout << "Entrada invalida. Digite um numero.\n";
+    }
+}
+
+int lerInteiro(const string& mensagem) {
+    while (true) {
+        cout << mensagem;
+        string linha;
+        getline(cin, linha);
+        try {
+            size_t pos;
+            int valor = stoi(linha, &pos);
+            if (pos == linha.size()) return valor;
+        } catch (...) {
+        }
+        cout << "Entrada invalida. Digite um numero inteiro.\n";
+    }
+}
+
+Conta* buscarConta(const vector<unique_ptr<Conta>>& contas, int numero) {
+    for (const auto& c : contas)
+        if (c->getNumero() == numero) return c.get();
+    return nullptr;
+}
+
+// Pede o número da conta e retorna o ponteiro (ou nullptr se não existir)
+Conta* selecionarConta(const vector<unique_ptr<Conta>>& contas) {
+    int numero = lerInteiro("Numero da conta: ");
+    Conta* conta = buscarConta(contas, numero);
+    if (!conta) cout << "Conta nao encontrada.\n";
+    return conta;
+}
+
