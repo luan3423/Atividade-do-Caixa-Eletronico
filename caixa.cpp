@@ -10,9 +10,9 @@ using namespace std;
 
 // função para formatar o valor monetário com duas casas decimais
 string dinheiro(double valor) {
-    ostringstream oss;
-    oss << fixed << setprecision(2) << valor;
-    return oss.str();
+    ostringstream ss;
+    ss << "R$" << fixed << setprecision(2) << valor;
+    return ss.str();
 }
 
 // ======================= Classe abstrata Conta =======================
