@@ -187,3 +187,67 @@ Conta* selecionarConta(const vector<unique_ptr<Conta>>& contas) {
     return conta;
 }
 
+// ======================= Operações do menu =======================
+void cadastrarConta(vector<unique_ptr<Conta>>& contas) {
+    cout << "\n1 - Conta Corrente\n2 - Conta Poupanca\n";
+    int tipo = lerInteiro("Tipo de conta: ");
+    if (tipo != 1 && tipo != 2) {
+        cout << "Tipo invalido.\n";
+        return;
+    }
+
+    int numero = lerInteiro("Numero da conta: ");
+    if (buscarConta(contas, numero)) {
+        cout << "Ja existe uma conta com esse numero.\n";
+        return;
+    }
+
+    cout << "Titular: ";
+    string titular;
+    getline(cin, titular);
+
+    double saldoInicial = lerNumero("Saldo inicial: ");
+    if (saldoInicial < 0) {
+        cout << "Saldo inicial nao pode ser negativo.\n";
+        return;
+    }
+
+    if (tipo == 1) {
+        double limite = lerNumero("Limite de cheque especial: ");
+        if (limite < 0) {
+            cout << "Limite nao pode ser negativo.\n";
+            return;
+        }
+        contas.push_back(make_unique<ContaCorrente>(numero, titular, saldoInicial, limite));
+    } else {
+        double taxa = lerNumero("Taxa de juros (%): ");
+        if (taxa < 0) {
+            cout << "Taxa nao pode ser negativa.\n";
+            return;
+        }
+        contas.push_back(make_unique<ContaPoupanca>(numero, titular, saldoInicial, taxa));
+    }
+    cout << "Conta cadastrada com sucesso!\n";
+}
+
+void aplicarJurosPoupanca(const vector<unique_ptr<Conta>>& contas) {
+    Conta* conta = selecionarConta(contas);
+    if (!conta) return;
+
+    // Juros só existem na poupança: verifica o tipo real do objeto
+    ContaPoupanca* poupanca = dynamic_cast<ContaPoupanca*>(conta);
+    if (!poupanca) {
+        cout << "Juros so podem ser aplicados em Conta Poupanca.\n";
+        return;
+    }
+    poupanca->aplicarJuros();
+}
+
+void listarContas(const vector<unique_ptr<Conta>>& contas) {
+    cout << "\n--- Contas cadastradas ---\n";
+    if (contas.empty()) {
+        cout << "Nenhuma conta cadastrada.\n";
+        return;
+    }
+    for (const auto& c : contas) c->exibirDados();
+}
