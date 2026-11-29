@@ -251,3 +251,57 @@ void listarContas(const vector<unique_ptr<Conta>>& contas) {
     }
     for (const auto& c : contas) c->exibirDados();
 }
+
+
+// ======================= Programa principal =======================
+int main() {
+    vector<unique_ptr<Conta>> contas;
+    int opcao;
+
+    do {
+        cout << "\n===== CAIXA ELETRONICO =====\n"
+             << "1 - Cadastrar conta\n"
+             << "2 - Depositar\n"
+             << "3 - Sacar\n"
+             << "4 - Consultar saldo\n"
+             << "5 - Aplicar juros (poupanca)\n"
+             << "6 - Exibir dados das contas\n"
+             << "7 - Exibir historico de transacoes\n"
+             << "0 - Sair\n";
+        opcao = lerInteiro("Escolha: ");
+
+        switch (opcao) {
+            case 1:
+                cadastrarConta(contas);
+                break;
+            case 2:
+                if (Conta* c = selecionarConta(contas))
+                    c->depositar(lerNumero("Valor do deposito: "));
+                break;
+            case 3:
+                if (Conta* c = selecionarConta(contas))
+                    c->sacar(lerNumero("Valor do saque: "));
+                break;
+            case 4:
+                if (Conta* c = selecionarConta(contas))
+                    cout << "Saldo atual: " << dinheiro(c->consultarSaldo()) << "\n";
+                break;
+            case 5:
+                aplicarJurosPoupanca(contas);
+                break;
+            case 6:
+                listarContas(contas);
+                break;
+            case 7:
+                if (Conta* c = selecionarConta(contas)) c->exibirHistorico();
+                break;
+            case 0:
+                cout << "Encerrando o sistema. Ate logo!\n";
+                break;
+            default:
+                cout << "Opcao invalida.\n";
+        }
+    } while (opcao != 0);
+
+    return 0;
+}
