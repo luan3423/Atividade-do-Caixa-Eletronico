@@ -15,52 +15,55 @@ string dinheiro(double valor) {
     return oss.str();
 }
 
+// ======================= Classe abstrata Conta =======================
 class Conta {
 protected:
     int numero;
     string titular;
     double saldo;
-    vector<string> historico; // vetor para armazenar o histórico de transações
+    vector<string> historico;
 
-    void registrarTransacao(const string& transacao) {
-            historico.push_back(transacao);
-    }
-
+    void registrar(const string& descricao) { historico.push_back(descricao); }
 
 public:
-    Conta(int numero, const string& titular, double saldoInicial)
+    Conta(int numero, const string& titular, double saldoInicial = 0.0)
         : numero(numero), titular(titular), saldo(saldoInicial) {
-        registrarTransacao("Conta criada com saldo inicial: " + dinheiro(saldoInicial));
+        if (saldoInicial > 0)
+            registrar("Saldo inicial: " + dinheiro(saldoInicial));
     }
 
     virtual ~Conta() = default;
 
-    virtual void depositar(double valor) {
-        if (valor > 0) {
-            saldo += valor;
-            registrarTransacao("Depósito: " + dinheiro(valor));
-        } else {
-            cout << "Valor de depósito inválido." << endl;
+    int getNumero() const { return numero; }
+
+    // Depósito: permitido em qualquer tipo de conta
+    void depositar(double valor) {
+        if (valor <= 0) {
+            cout << "Valor de deposito invalido.\n";
+            return;
         }
+        saldo += valor;
+        registrar("Deposito: +" + dinheiro(valor));
+        cout << "Deposito realizado com sucesso!\n";
     }
 
-    virtual void sacar(double valor) {
-        if (valor > 0 && valor <= saldo) {
-            saldo -= valor;
-            registrarTransacao("Saque: " + dinheiro(valor));
-        } else {
-            cout << "Valor de saque inválido ou saldo insuficiente." << endl;
-        }
-    }
+    // Saque: cada tipo de conta tem sua regra (polimorfismo)
+    virtual bool sacar(double valor) = 0;
 
-    double getSaldo() const {
-        return saldo;
+    double consultarSaldo() const { return saldo; }
+
+    virtual void exibirDados() const {
+        cout << "Conta: " << numero << " | Titular: " << titular
+             << " | Saldo: " << dinheiro(saldo);
     }
 
     void exibirHistorico() const {
-        cout << "Histórico de transações da conta " << numero << ":" << endl;
-        for (const auto& transacao : historico) {
-            cout << transacao << endl;
+        cout << "\n--- Historico da conta " << numero << " ---\n";
+        if (historico.empty()) {
+            cout << "Nenhuma transacao registrada.\n";
+            return;
         }
+        for (const string& item : historico)
+            cout << "- " << item << "\n";
     }
 };
